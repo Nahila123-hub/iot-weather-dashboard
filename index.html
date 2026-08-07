@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>IoT Weather Monitoring System</title>
+
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  >
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg1: #07141c;
+      --bg2: #102a37;
+      --bg3: #16485c;
+
+      --card: rgba(255, 255, 255, 0.10);
+      --card-border: rgba(255, 255, 255, 0.16);
+
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.65);
+
+      --green: #46e69d;
+      --yellow: #ffd166;
+      --orange: #ff9f43;
+      --red: #ff6577;
+      --blue: #61b8ff;
+      --purple: #b895ff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+
+      font-family:
+        "Inter",
+        Arial,
+        sans-serif;
+
+      color: var(--text);
+
+      background:
+        radial-gradient(
+          circle at 15% 10%,
+          rgba(56, 189, 248, 0.20),
+          transparent 28%
+        ),
+        radial-gradient(
+          circle at 85% 20%,
+          rgba(72, 255, 188, 0.12),
+          transparent 25%
+        ),
+        linear-gradient(
+          135deg,
+          var(--bg1),
+          var(--bg2),
+          var(--bg3)
+        );
+
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .background-circle {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .circle-one {
+      width: 300px;
+      height: 300px;
+      background: #11c4ff;
+      top: -100px;
+      left: -100px;
+    }
+
+    .circle-two {
+      width: 350px;
+      height: 350px;
+      background: #24dc92;
+      right: -140px;
+      bottom: -120px;
+    }
+
+    .dashboard {
+      width: min(1350px, 94%);
+      margin: auto;
+      padding: 28px 0 45px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      gap: 20px;
+      margin-bottom: 30px;
+      padding: 14px 18px;
+
+      border: 1px solid var(--card-border);
+
+      background: rgba(255,255,255,0.07);
+
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+
+      border-radius: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 45px;
+      height: 45px;
+
+      display: grid;
+      place-items: center;
+
+      background: rgba(255,255,255,0.12);
+      border-radius: 14px;
+
+      font-size: 24px;
+    }
+
+    .brand-text h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-text p {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .top-status {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+
+      font-size: 12px;
+
+      padding: 9px 13px;
+      border-radius: 30px;
+
+      background: rgba(70,230,157,0.12);
+      color: #7fffc1;
+
+      border: 1px solid rgba(70,230,157,0.25);
+    }
+
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+
+      border-radius: 50%;
+      background: #46e69d;
+
+      box-shadow: 0 0 10px #46e69d;
+
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.45);
+        opacity: 0.5;
+      }
+
+    }
+
+    .clock {
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .hero {
+      margin-bottom: 30px;
+
+      display: grid;
+      grid-template-columns: 1.5fr 0.8fr;
+
+      gap: 22px;
+    }
+
+    .hero-main {
+      position: relative;
+      overflow: hidden;
+
+      padding: 34px;
+      min-height: 230px;
+
+      border-radius: 28px;
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(255,255,255,0.13),
+          rgba(255,255,255,0.05)
+        );
+
+      border: 1px solid var(--card-border);
+
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+
+      box-shadow:
+        0 20px 50px rgba(0,0,0,0.22);
+    }
+
+    .hero-main::after {
+      content: "";
+
+      position: absolute;
+
+      width: 220px;
+      height: 220px;
+
+      border-radius: 50%;
+
+      right: -60px;
+      top: -70px;
+
+      background: rgba(84,190,255,0.16);
+    }
+
+    .hero-label {
+      display: inline-block;
+
+      padding: 7px 12px;
+
+      border-radius: 20px;
+
+      background: rgba(255,255,255,0.11);
+
+      color: rgba(255,255,255,0.72);
+
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+
+      margin-bottom: 18px;
+    }
+
+    .hero-main h1 {
+      max-width: 700px;
+
+      font-size: clamp(30px, 5vw, 54px);
+
+      line-height: 1.06;
+      letter-spacing: -1.5px;
+
+      margin-bottom: 15px;
+    }
+
+    .hero-main h1 span {
+      color: #75d8ff;
+    }
+
+    .hero-main p {
+      max-width: 700px;
+
+      font-size: 14px;
+      line-height: 1.7;
+
+      color: var(--muted);
+    }
+
+    .hero-meta {
+      margin-top: 24px;
+
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+
+      font-size: 12px;
+
+      color: rgba(255,255,255,0.8);
+    }
+
+    .weather-overview {
+      padding: 26px;
+
+      border-radius: 28px;
+
+      border: 1px solid var(--card-border);
+
+      background: rgba(255,255,255,0.08);
+
+      backdrop-filter: blur(22px);
+
+      display: flex;
+      flex-direction: column;
+
+      justify-content: center;
+      align-items: center;
+
+      text-align: center;
+    }
+
+    .main-weather-icon {
+      font-size: 72px;
+      margin-bottom: 12px;
+
+      animation: floating 4s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+
+    }
+
+    .weather-overview h2 {
+      font-size: 24px;
+      margin-bottom: 7px;
+    }
+
+    .weather-overview p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .section-header {
+      margin: 10px 0 17px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+
+      gap: 15px;
+    }
+
+    .section-header h2 {
+      font-size: 21px;
+    }
+
+    .section-header p {
+      color: var(--muted);
+
+      font-size: 12px;
+
+      margin-top: 5px;
+    }
+
+    .last-update {
+      font-size: 11px;
+
+      color: rgba(255,255,255,0.55);
+    }
+
+    .sensor-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(4, minmax(0,1fr));
+
+      gap: 18px;
+
+      margin-bottom: 30px;
+    }
+
+    .sensor-card {
+      position: relative;
+      overflow: hidden;
+
+      padding: 23px;
+
+      min-height: 190px;
+
+      border-radius: 24px;
+
+      border: 1px solid var(--card-border);
+
+      background: rgba(255,255,255,0.085);
+
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+
+      box-shadow:
+        0 15px 35px rgba(0,0,0,0.18);
+
+      transition:
+        transform 0.3s ease,
+        border-color 0.3s ease;
+    }
+
+    .sensor-card:hover {
+      transform: translateY(-5px);
+
+      border-color: rgba(255,255,255,0.32);
+    }
+
+    .sensor-card::before {
+      content: "";
+
+      position: absolute;
+
+      width: 90px;
+      height: 90px;
+
+      border-radius: 50%;
+
+      right: -30px;
+      top: -30px;
+
+      background: rgba(255,255,255,0.06);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      margin-bottom: 28px;
+    }
+
+    .sensor-icon {
+      width: 44px;
+      height: 44px;
+
+      display: grid;
+      place-items: center;
+
+      font-size: 23px;
+
+      border-radius: 14px;
+
+      background: rgba(255,255,255,0.10);
+    }
+
+    .live-label {
+      font-size: 9px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 1.2px;
+
+      color: #75efb2;
+    }
+
+    .sensor-name {
+      color: var(--muted);
+
+      font-size: 12px;
+
+      margin-bottom: 8px;
+    }
+
+    .sensor-value {
+      font-size: clamp(30px, 4vw, 42px);
+
+      font-weight: 750;
+
+      letter-spacing: -1px;
+    }
+
+    .sensor-unit {
+      font-size: 15px;
+
+      color: var(--muted);
+
+      font-weight: 500;
+
+      margin-left: 2px;
+    }
+
+    .sensor-message {
+      margin-top: 11px;
+
+      font-size: 11px;
+
+      color: rgba(255,255,255,0.56);
+    }
+
+    .environment-grid {
+      display: grid;
+
+      grid-template-columns: 1.3fr 1fr;
+
+      gap: 18px;
+
+      margin-bottom: 30px;
+    }
+
+    .large-card {
+      padding: 25px;
+
+      border-radius: 25px;
+
+      background: rgba(255,255,255,0.085);
+
+      border: 1px solid var(--card-border);
+
+      backdrop-filter: blur(20px);
+    }
+
+    .large-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      margin-bottom: 25px;
+    }
+
+    .large-card-title h3 {
+      font-size: 16px;
+    }
+
+    .large-card-title span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .aqi-content {
+      display: flex;
+      align-items: center;
+
+      gap: 35px;
+
+      flex-wrap: wrap;
+    }
+
+    .aqi-number {
+      min-width: 150px;
+    }
+
+    .aqi-number h2 {
+      font-size: 55px;
+      line-height: 1;
+    }
+
+    .aqi-number p {
+      color: var(--muted);
+
+      font-size: 11px;
+
+      margin-top: 8px;
+    }
+
+    .aqi-status {
+      display: inline-block;
+
+      margin-top: 12px;
+
+      padding: 7px 13px;
+
+      border-radius: 30px;
+
+      font-size: 11px;
+      font-weight: 700;
+
+      background: rgba(70,230,157,0.18);
+
+      color: #7fffc1;
+    }
+
+    .aqi-scale {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .scale-line {
+      width: 100%;
+      height: 10px;
+
+      border-radius: 20px;
+
+      background:
+        linear-gradient(
+          90deg,
+          #4adf83,
+          #f8dc4d,
+          #ffab45,
+          #ff5f6d,
+          #ae66de,
+          #771a32
+        );
+
+      position: relative;
+
+      margin-bottom: 10px;
+    }
+
+    .aqi-marker {
+      position: absolute;
+
+      width: 16px;
+      height: 16px;
+
+      top: 50%;
+
+      transform: translate(-50%,-50%);
+
+      border-radius: 50%;
+
+      background: white;
+
+      box-shadow:
+        0 0 10px rgba(255,255,255,0.8);
+
+      left: 0%;
+
+      transition: left 0.6s ease;
+    }
+
+    .scale-labels {
+      display: flex;
+
+      justify-content: space-between;
+
+      color: var(--muted);
+
+      font-size: 9px;
+    }
+
+    .rain-card-content {
+      height: calc(100% - 45px);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      gap: 25px;
+    }
+
+    .rain-big-icon {
+      font-size: 65px;
+    }
+
+    .rain-information h2 {
+      font-size: 30px;
+
+      margin-bottom: 6px;
+    }
+
+    .rain-information p {
+      color: var(--muted);
+
+      font-size: 11px;
+
+      line-height: 1.5;
+    }
+
+    .chart-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(2, minmax(0,1fr));
+
+      gap: 18px;
+    }
+
+    .chart-card {
+      min-height: 350px;
+
+      padding: 22px;
+
+      border-radius: 25px;
+
+      border: 1px solid var(--card-border);
+
+      background: rgba(255,255,255,0.075);
+
+      backdrop-filter: blur(20px);
+
+      box-shadow:
+        0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .chart-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      margin-bottom: 20px;
+    }
+
+    .chart-heading h3 {
+      font-size: 15px;
+    }
+
+    .chart-heading span {
+      color: var(--muted);
+
+      font-size: 10px;
+    }
+
+    .chart-container {
+      position: relative;
+
+      height: 265px;
+    }
+
+    .system-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(3, minmax(0,1fr));
+
+      gap: 18px;
+
+      margin-top: 30px;
+    }
+
+    .system-box {
+      padding: 20px;
+
+      border-radius: 22px;
+
+      border: 1px solid var(--card-border);
+
+      background: rgba(255,255,255,0.06);
+    }
+
+    .system-box p {
+      color: var(--muted);
+
+      font-size: 10px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 1px;
+
+      margin-bottom: 7px;
+    }
+
+    .system-box h4 {
+      font-size: 16px;
+    }
+
+    .error-box {
+      display: none;
+
+      margin: 0 0 20px;
+
+      padding: 14px 18px;
+
+      border-radius: 14px;
+
+      border: 1px solid rgba(255,100,100,0.30);
+
+      background: rgba(255,80,80,0.10);
+
+      color: #ffb0b0;
+
+      font-size: 12px;
+    }
+
+    footer {
+      margin-top: 32px;
+
+      text-align: center;
+
+      padding: 20px;
+
+      color: rgba(255,255,255,0.42);
+
+      font-size: 11px;
+    }
+
+    @media (max-width: 1000px) {
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .sensor-grid {
+        grid-template-columns:
+          repeat(2, minmax(0,1fr));
+      }
+
+      .environment-grid {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+    @media (max-width: 650px) {
+
+      .dashboard {
+        width: 92%;
+
+        padding-top: 16px;
+      }
+
+      .navbar {
+        align-items: flex-start;
+
+        flex-direction: column;
+      }
+
+      .hero-main {
+        padding: 27px 22px;
+      }
+
+      .sensor-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .system-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header {
+        flex-direction: column;
+
+        align-items: flex-start;
+      }
+
+      .aqi-content {
+        gap: 22px;
+      }
+
+      .rain-card-content {
+        justify-content: flex-start;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+  <div class="background-circle circle-one"></div>
+  <div class="background-circle circle-two"></div>
+
+  <main class="dashboard">
+
+    <nav class="navbar">
+
+      <div class="brand">
+
+        <div class="brand-icon">
+          🌦️
+        </div>
+
+        <div class="brand-text">
+
+          <h3>
+            WeatherSense IoT
+          </h3>
+
+          <p>
+            Smart Environmental Monitoring
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="top-status">
+
+        <div
+          class="cloud-badge"
+          id="cloudStatus"
+        >
+
+          <span class="cloud-dot"></span>
+
+          Connecting...
+
+        </div>
+
+        <div
+          class="clock"
+          id="currentClock"
+        >
+          --:--:--
+        </div>
+
+      </div>
+
+    </nav>
+
+
+    <section class="hero">
+
+      <div class="hero-main">
+
+        <div class="hero-label">
+          Live IoT Weather Station
+        </div>
+
+        <h1>
+
+          Real-Time
+
+          <span>
+            Weather Monitoring
+          </span>
+
+          System
+
+        </h1>
+
+        <p>
+
+          Environmental conditions are
+          measured by virtual IoT sensors
+          connected to an ESP32 in Wokwi
+          and transmitted through Wi-Fi
+          to the ThingSpeak cloud platform.
+
+        </p>
+
+        <div class="hero-meta">
+
+          <span>
+            📡 ESP32 Connected
+          </span>
+
+          <span>
+            ☁️ Cloud Monitoring
+          </span>
+
+          <span>
+            📊 Live Visualization
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="weather-overview">
+
+        <div
+          class="main-weather-icon"
+          id="mainWeatherIcon"
+        >
+          🌤️
+        </div>
+
+        <h2 id="weatherSummary">
+          Loading...
+        </h2>
+
+        <p>
+          Current environmental condition
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <div
+      class="error-box"
+      id="errorBox"
+    >
+
+      Unable to receive cloud data.
+
+    </div>
+
+
+    <div class="section-header">
+
+      <div>
+
+        <h2>
+          Live Sensor Readings
+        </h2>
+
+        <p>
+          Latest values received from
+          ThingSpeak Cloud
+        </p>
+
+      </div>
+
+      <div class="last-update">
+
+        Last cloud update:
+
+        <span id="lastUpdated">
+          --
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <section class="sensor-grid">
+
+      <article class="sensor-card">
+
+        <div class="card-top">
+
+          <div class="sensor-icon">
+            🌡️
+          </div>
+
+          <div class="live-label">
+            ● LIVE
+          </div>
+
+        </div>
+
+        <div class="sensor-name">
+          Temperature
+        </div>
+
+        <div>
+
+          <span
+            class="sensor-value"
+            id="temperature"
+          >
+            --
+          </span>
+
+          <span class="sensor-unit">
+            °C
+          </span>
+
+        </div>
+
+        <div
+          class="sensor-message"
+          id="temperatureMessage"
+        >
+          Waiting for sensor data...
+        </div>
+
+      </article>
+
+
+      <article class="sensor-card">
+
+        <div class="card-top">
+
+          <div class="sensor-icon">
+            💧
+          </div>
+
+          <div class="live-label">
+            ● LIVE
+          </div>
+
+        </div>
+
+        <div class="sensor-name">
+          Relative Humidity
+        </div>
+
+        <div>
+
+          <span
+            class="sensor-value"
+            id="humidity"
+          >
+            --
+          </span>
+
+          <span class="sensor-unit">
+            %
+          </span>
+
+        </div>
+
+        <div
+          class="sensor-message"
+          id="humidityMessage"
+        >
+          Waiting for sensor data...
+        </div>
+
+      </article>
+
+
+      <article class="sensor-card">
+
+        <div class="card-top">
+
+          <div class="sensor-icon">
+            🌬️
+          </div>
+
+          <div class="live-label">
+            ● LIVE
+          </div>
+
+        </div>
+
+        <div class="sensor-name">
+          Atmospheric Pressure
+        </div>
+
+        <div>
+
+          <span
+            class="sensor-value"
+            id="pressure"
+          >
+            --
+          </span>
+
+          <span class="sensor-unit">
+            hPa
+          </span>
+
+        </div>
+
+        <div
+          class="sensor-message"
+          id="pressureMessage"
+        >
+          Waiting for sensor data...
+        </div>
+
+      </article>
+
+
+      <article class="sensor-card">
+
+        <div class="card-top">
+
+          <div class="sensor-icon">
+            🍃
+          </div>
+
+          <div class="live-label">
+            ● LIVE
+          </div>
+
+        </div>
+
+        <div class="sensor-name">
+          Air Quality Index
+        </div>
+
+        <div>
+
+          <span
+            class="sensor-value"
+            id="aqiSmall"
+          >
+            --
+          </span>
+
+          <span class="sensor-unit">
+            AQI
+          </span>
+
+        </div>
+
+        <div
+          class="sensor-message"
+          id="aqiSmallMessage"
+        >
+          Waiting for air sensor...
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <section class="environment-grid">
+
+      <article class="large-card">
+
+        <div class="large-card-title">
+
+          <h3>
+            🍃 Air Quality Analysis
+          </h3>
+
+          <span>
+            MQ135 Simulation
+          </span>
+
+        </div>
+
+        <div class="aqi-content">
+
+          <div class="aqi-number">
+
+            <h2 id="aqiValue">
+              --
+            </h2>
+
+            <p>
+              Air Quality Index
+            </p>
+
+            <div
+              class="aqi-status"
+              id="aqiStatus"
+            >
+              Waiting...
+            </div>
+
+          </div>
+
+
+          <div class="aqi-scale">
+
+            <div class="scale-line">
+
+              <div
+                class="aqi-marker"
+                id="aqiMarker"
+              >
+              </div>
+
+            </div>
+
+            <div class="scale-labels">
+
+              <span>
+                Good
+              </span>
+
+              <span>
+                Moderate
+              </span>
+
+              <span>
+                Unhealthy
+              </span>
+
+              <span>
+                Hazardous
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <article class="large-card">
+
+        <div class="large-card-title">
+
+          <h3>
+            🌧 Rain Detection
+          </h3>
+
+          <span>
+            Digital Sensor
+          </span>
+
+        </div>
+
+        <div class="rain-card-content">
+
+          <div
+            class="rain-big-icon"
+            id="rainIcon"
+          >
+            ☀️
+          </div>
+
+          <div class="rain-information">
+
+            <h2 id="rainStatus">
+              Checking...
+            </h2>
+
+            <p id="rainDescription">
+              Waiting for rain sensor data.
+            </p>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <div class="section-header">
+
+      <div>
+
+        <h2>
+          Sensor History
+        </h2>
+
+        <p>
+          Recent readings stored
+          on ThingSpeak Cloud
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <section class="chart-grid">
+
+      <article class="chart-card">
+
+        <div class="chart-heading">
+
+          <h3>
+            🌡️ Temperature
+          </h3>
+
+          <span>
+            °C
+          </span>
+
+        </div>
+
+        <div class="chart-container">
+
+          <canvas id="temperatureChart"></canvas>
+
+        </div>
+
+      </article>
+
+
+      <article class="chart-card">
+
+        <div class="chart-heading">
+
+          <h3>
+            💧 Humidity
+          </h3>
+
+          <span>
+            %
+          </span>
+
+        </div>
+
+        <div class="chart-container">
+
+          <canvas id="humidityChart"></canvas>
+
+        </div>
+
+      </article>
+
+
+      <article class="chart-card">
+
+        <div class="chart-heading">
+
+          <h3>
+            🌬️ Atmospheric Pressure
+          </h3>
+
+          <span>
+            hPa
+          </span>
+
+        </div>
+
+        <div class="chart-container">
+
+          <canvas id="pressureChart"></canvas>
+
+        </div>
+
+      </article>
+
+
+      <article class="chart-card">
+
+        <div class="chart-heading">
+
+          <h3>
+            🍃 Air Quality
+          </h3>
+
+          <span>
+            AQI
+          </span>
+
+        </div>
+
+        <div class="chart-container">
+
+          <canvas id="aqiChart"></canvas>
+
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <section class="system-grid">
+
+      <div class="system-box">
+
+        <p>
+          Controller
+        </p>
+
+        <h4>
+          ESP32
+        </h4>
+
+      </div>
+
+      <div class="system-box">
+
+        <p>
+          Cloud Platform
+        </p>
+
+        <h4>
+          ThingSpeak
+        </h4>
+
+      </div>
+
+      <div class="system-box">
+
+        <p>
+          Dashboard Status
+        </p>
+
+        <h4 id="systemStatus">
+          Connecting...
+        </h4>
+
+      </div>
+
+    </section>
+
+
+    <footer>
+
+      IoT Weather Monitoring System
+      • ESP32 • Wokwi • ThingSpeak Cloud
+
+    </footer>
+
+  </main>
+
+
+  <script>
+
+    const NUMBER_OF_RESULTS = 20;
+
+    const REFRESH_TIME = 20000;
+
+
+    function updateClock() {
+
+      const now =
+        new Date();
+
+      document
+        .getElementById("currentClock")
+        .innerText =
+          now.toLocaleTimeString();
+
+    }
+
+
+    updateClock();
+
+    setInterval(
+      updateClock,
+      1000
+    );
+
+
+    Chart.defaults.color =
+      "rgba(255,255,255,0.60)";
+
+    Chart.defaults.font.family =
+      "Inter";
+
+
+    const chartOptions = {
+
+      responsive: true,
+
+      maintainAspectRatio: false,
+
+      interaction: {
+        intersect: false,
+        mode: "index"
+      },
+
+      plugins: {
+
+        legend: {
+          display: false
+        },
+
+        tooltip: {
+          backgroundColor:
+            "rgba(4,20,30,0.92)",
+
+          padding: 12,
+
+          cornerRadius: 10
+        }
+
+      },
+
+      scales: {
+
+        x: {
+
+          grid: {
+            display: false
+          },
+
+          ticks: {
+            maxTicksLimit: 6,
+            color:
+              "rgba(255,255,255,0.45)"
+          }
+
+        },
+
+        y: {
+
+          grid: {
+            color:
+              "rgba(255,255,255,0.06)"
+          },
+
+          ticks: {
+            color:
+              "rgba(255,255,255,0.45)"
+          }
+
+        }
+
+      }
+
+    };
+
+
+    const temperatureChart =
+      new Chart(
+        document.getElementById("temperatureChart"),
+        {
+          type: "line",
+
+          data: {
+            labels: [],
+
+            datasets: [
+              {
+                data: [],
+                borderColor: "#ffab62",
+                backgroundColor:
+                  "rgba(255,171,98,0.14)",
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.40,
+                fill: true
+              }
+            ]
+          },
+
+          options: chartOptions
+        }
+      );
+
+
+    const humidityChart =
+      new Chart(
+        document.getElementById("humidityChart"),
+        {
+          type: "line",
+
+          data: {
+            labels: [],
+
+            datasets: [
+              {
+                data: [],
+                borderColor: "#62b9ff",
+                backgroundColor:
+                  "rgba(98,185,255,0.13)",
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.40,
+                fill: true
+              }
+            ]
+          },
+
+          options: chartOptions
+        }
+      );
+
+
+    const pressureChart =
+      new Chart(
+        document.getElementById("pressureChart"),
+        {
+          type: "line",
+
+          data: {
+            labels: [],
+
+            datasets: [
+              {
+                data: [],
+                borderColor: "#bc9bff",
+                backgroundColor:
+                  "rgba(188,155,255,0.13)",
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.40,
+                fill: true
+              }
+            ]
+          },
+
+          options: chartOptions
+        }
+      );
+
+
+    const aqiChart =
+      new Chart(
+        document.getElementById("aqiChart"),
+        {
+          type: "line",
+
+          data: {
+            labels: [],
+
+            datasets: [
+              {
+                data: [],
+                borderColor: "#5be3a0",
+                backgroundColor:
+                  "rgba(91,227,160,0.13)",
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.40,
+                fill: true
+              }
+            ]
+          },
+
+          options: chartOptions
+        }
+      );
+
+
+    function safeNumber(value) {
+
+      const number =
+        Number(value);
+
+      if (
+        Number.isNaN(number)
+      ) {
+        return null;
+      }
+
+      return number;
+
+    }
+
+
+    function temperatureDescription(
+      temperature
+    ) {
+
+      if (temperature < 15) {
+        return "Cool environmental conditions";
+      }
+
+      if (temperature < 25) {
+        return "Comfortable temperature";
+      }
+
+      if (temperature < 32) {
+        return "Warm environmental conditions";
+      }
+
+      return "High temperature detected";
+
+    }
+
+
+    function humidityDescription(
+      humidity
+    ) {
+
+      if (humidity < 30) {
+        return "Low humidity / dry conditions";
+      }
+
+      if (humidity <= 60) {
+        return "Comfortable humidity level";
+      }
+
+      return "High humidity detected";
+
+    }
+
+
+    function pressureDescription(
+      pressure
+    ) {
+
+      if (pressure < 1000) {
+        return "Lower atmospheric pressure";
+      }
+
+      if (pressure <= 1020) {
+        return "Normal atmospheric pressure";
+      }
+
+      return "Higher atmospheric pressure";
+
+    }
+
+
+    function updateAQI(aqi) {
+
+      const status =
+        document.getElementById(
+          "aqiStatus"
+        );
+
+      const message =
+        document.getElementById(
+          "aqiSmallMessage"
+        );
+
+      const marker =
+        document.getElementById(
+          "aqiMarker"
+        );
+
+      const markerPosition =
+        Math.min(
+          Math.max(
+            (aqi / 500) * 100,
+            0
+          ),
+          100
+        );
+
+      marker.style.left =
+        markerPosition + "%";
+
+
+      if (aqi <= 50) {
+
+        status.innerText =
+          "GOOD";
+
+        status.style.background =
+          "rgba(70,230,157,0.18)";
+
+        status.style.color =
+          "#7fffc1";
+
+        message.innerText =
+          "Air quality is good";
+
+      }
+
+      else if (aqi <= 100) {
+
+        status.innerText =
+          "MODERATE";
+
+        status.style.background =
+          "rgba(255,209,102,0.17)";
+
+        status.style.color =
+          "#ffe096";
+
+        message.innerText =
+          "Moderate air quality";
+
+      }
+
+      else if (aqi <= 150) {
+
+        status.innerText =
+          "SENSITIVE";
+
+        status.style.background =
+          "rgba(255,159,67,0.17)";
+
+        status.style.color =
+          "#ffbd78";
+
+        message.innerText =
+          "Sensitive groups may be affected";
+
+      }
+
+      else if (aqi <= 200) {
+
+        status.innerText =
+          "UNHEALTHY";
+
+        status.style.background =
+          "rgba(255,101,119,0.17)";
+
+        status.style.color =
+          "#ff9ba8";
+
+        message.innerText =
+          "Unhealthy air quality";
+
+      }
+
+      else if (aqi <= 300) {
+
+        status.innerText =
+          "VERY UNHEALTHY";
+
+        status.style.background =
+          "rgba(185,130,255,0.17)";
+
+        status.style.color =
+          "#d5b5ff";
+
+        message.innerText =
+          "Very unhealthy air quality";
+
+      }
+
+      else {
+
+        status.innerText =
+          "HAZARDOUS";
+
+        status.style.background =
+          "rgba(190,60,80,0.20)";
+
+        status.style.color =
+          "#ff899b";
+
+        message.innerText =
+          "Hazardous air conditions";
+
+      }
+
+    }
+
+
+    function updateRain(
+      rainValue
+    ) {
+
+      const rainStatus =
+        document.getElementById(
+          "rainStatus"
+        );
+
+      const rainIcon =
+        document.getElementById(
+          "rainIcon"
+        );
+
+      const description =
+        document.getElementById(
+          "rainDescription"
+        );
+
+
+      if (
+        Number(rainValue) === 1
+      ) {
+
+        rainStatus.innerText =
+          "RAIN DETECTED";
+
+        rainStatus.style.color =
+          "#76caff";
+
+        rainIcon.innerText =
+          "🌧️";
+
+        description.innerText =
+          "Rain sensor is currently detecting rainfall.";
+
+      }
+
+      else {
+
+        rainStatus.innerText =
+          "NO RAIN";
+
+        rainStatus.style.color =
+          "#ffdd73";
+
+        rainIcon.innerText =
+          "☀️";
+
+        description.innerText =
+          "No rainfall is currently detected.";
+
+      }
+
+    }
+
+
+    function updateWeatherSummary(
+      temperature,
+      humidity,
+      rain
+    ) {
+
+      const icon =
+        document.getElementById(
+          "mainWeatherIcon"
+        );
+
+      const text =
+        document.getElementById(
+          "weatherSummary"
+        );
+
+
+      if (
+        Number(rain) === 1
+      ) {
+
+        icon.innerText =
+          "🌧️";
+
+        text.innerText =
+          "Rainy Conditions";
+
+        return;
+
+      }
+
+
+      if (
+        temperature >= 32
+      ) {
+
+        icon.innerText =
+          "☀️";
+
+        text.innerText =
+          "Hot & Clear";
+
+      }
+
+      else if (
+        humidity >= 70
+      ) {
+
+        icon.innerText =
+          "☁️";
+
+        text.innerText =
+          "Humid & Cloudy";
+
+      }
+
+      else if (
+        temperature >= 24
+      ) {
+
+        icon.innerText =
+          "🌤️";
+
+        text.innerText =
+          "Pleasant Weather";
+
+      }
+
+      else {
+
+        icon.innerText =
+          "⛅";
+
+        text.innerText =
+          "Cool Conditions";
+
+      }
+
+    }
+
+
+    function setChartData(
+      chart,
+      labels,
+      values
+    ) {
+
+      chart.data.labels =
+        labels;
+
+      chart.data.datasets[0].data =
+        values;
+
+      chart.update();
+
+    }
+
+
+    function createThingSpeakURL() {
+
+      return "/api/weather";
+
+    }
+
+
+    async function loadThingSpeakData() {
+
+      const errorBox =
+        document.getElementById(
+          "errorBox"
+        );
+
+      const systemStatus =
+        document.getElementById(
+          "systemStatus"
+        );
+
+      const cloudStatus =
+        document.getElementById(
+          "cloudStatus"
+        );
+
+
+      try {
+
+        systemStatus.innerText =
+          "Receiving Data";
+
+
+        const response =
+          await fetch(
+            createThingSpeakURL()
+          );
+
+
+        if (!response.ok) {
+
+          const errorData =
+            await response
+              .json()
+              .catch(() => ({}));
+
+
+          throw new Error(
+            errorData.error ||
+            "Cloud API request failed"
+          );
+
+        }
+
+
+        const data =
+          await response.json();
+
+
+        if (
+          !data.feeds ||
+          data.feeds.length === 0
+        ) {
+
+          throw new Error(
+            "No ThingSpeak readings found"
+          );
+
+        }
+
+
+        const latest =
+          data.feeds[
+            data.feeds.length - 1
+          ];
+
+
+        const temperature =
+          safeNumber(
+            latest.field1
+          );
+
+
+        const humidity =
+          safeNumber(
+            latest.field2
+          );
+
+
+        const pressure =
+          safeNumber(
+            latest.field3
+          );
+
+
+        const aqi =
+          safeNumber(
+            latest.field4
+          );
+
+
+        const rain =
+          safeNumber(
+            latest.field5
+          );
+
+
+        if (
+          temperature !== null
+        ) {
+
+          document
+            .getElementById(
+              "temperature"
+            )
+            .innerText =
+              temperature
+                .toFixed(1);
+
+
+          document
+            .getElementById(
+              "temperatureMessage"
+            )
+            .innerText =
+              temperatureDescription(
+                temperature
+              );
+
+        }
+
+
+        if (
+          humidity !== null
+        ) {
+
+          document
+            .getElementById(
+              "humidity"
+            )
+            .innerText =
+              humidity
+                .toFixed(1);
+
+
+          document
+            .getElementById(
+              "humidityMessage"
+            )
+            .innerText =
+              humidityDescription(
+                humidity
+              );
+
+        }
+
+
+        if (
+          pressure !== null
+        ) {
+
+          document
+            .getElementById(
+              "pressure"
+            )
+            .innerText =
+              pressure
+                .toFixed(1);
+
+
+          document
+            .getElementById(
+              "pressureMessage"
+            )
+            .innerText =
+              pressureDescription(
+                pressure
+              );
+
+        }
+
+
+        if (
+          aqi !== null
+        ) {
+
+          document
+            .getElementById(
+              "aqiSmall"
+            )
+            .innerText =
+              Math.round(aqi);
+
+
+          document
+            .getElementById(
+              "aqiValue"
+            )
+            .innerText =
+              Math.round(aqi);
+
+
+          updateAQI(
+            aqi
+          );
+
+        }
+
+
+        if (
+          rain !== null
+        ) {
+
+          updateRain(
+            rain
+          );
+
+        }
+
+
+        if (
+          temperature !== null &&
+          humidity !== null &&
+          rain !== null
+        ) {
+
+          updateWeatherSummary(
+            temperature,
+            humidity,
+            rain
+          );
+
+        }
+
+
+        const cloudTime =
+          new Date(
+            latest.created_at
+          );
+
+
+        document
+          .getElementById(
+            "lastUpdated"
+          )
+          .innerText =
+            cloudTime
+              .toLocaleString();
+
+
+        const labels = [];
+
+        const temperatureValues = [];
+
+        const humidityValues = [];
+
+        const pressureValues = [];
+
+        const aqiValues = [];
+
+
+        data.feeds.forEach(
+          feed => {
+
+            const feedTime =
+              new Date(
+                feed.created_at
+              );
+
+
+            labels.push(
+
+              feedTime
+                .toLocaleTimeString(
+                  [],
+                  {
+                    hour:
+                      "2-digit",
+
+                    minute:
+                      "2-digit"
+                  }
+                )
+
+            );
+
+
+            temperatureValues.push(
+              safeNumber(
+                feed.field1
+              )
+            );
+
+
+            humidityValues.push(
+              safeNumber(
+                feed.field2
+              )
+            );
+
+
+            pressureValues.push(
+              safeNumber(
+                feed.field3
+              )
+            );
+
+
+            aqiValues.push(
+              safeNumber(
+                feed.field4
+              )
+            );
+
+          }
+        );
+
+
+        setChartData(
+          temperatureChart,
+          labels,
+          temperatureValues
+        );
+
+
+        setChartData(
+          humidityChart,
+          labels,
+          humidityValues
+        );
+
+
+        setChartData(
+          pressureChart,
+          labels,
+          pressureValues
+        );
+
+
+        setChartData(
+          aqiChart,
+          labels,
+          aqiValues
+        );
+
+
+        errorBox.style.display =
+          "none";
+
+
+        systemStatus.innerText =
+          "Online";
+
+
+        systemStatus.style.color =
+          "#78ffc0";
+
+
+        cloudStatus.innerHTML =
+
+          '<span class="cloud-dot"></span>' +
+
+          "Cloud Connected";
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          error
+        );
+
+
+        errorBox.style.display =
+          "block";
+
+
+        errorBox.innerText =
+          "Unable to load ThingSpeak data: " +
+          error.message;
+
+
+        systemStatus.innerText =
+          "Connection Error";
+
+
+        systemStatus.style.color =
+          "#ff8998";
+
+
+        cloudStatus.innerHTML =
+          "⚠ Cloud Offline";
+
+      }
+
+    }
+
+
+    loadThingSpeakData();
+
+
+    setInterval(
+      loadThingSpeakData,
+      REFRESH_TIME
+    );
+
+  </script>
+
+
+</body>
+
+</html>
